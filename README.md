@@ -22,6 +22,8 @@ Entry for Category 2 (Macro Scouting & Draft Management) of the Cloud9 x JetBrai
   were lost. Priorities are typed per role, best first.
 - **Series plan**: put comfort picks on games (G1, G2, ...). The plan flags a champion planned twice, or planned
   after it was already played.
+- **Opponent tendencies**: inspect a team's picks, bans, first-rotation bans and early-to-late Fearless picks,
+  with game counts alongside each insight. Cloud9 Kia is available for self-scouting.
 - Autosave in the browser, JSON export/import (share a prep file with the staff), and a print view.
 
 ## Run
@@ -29,10 +31,19 @@ Entry for Category 2 (Macro Scouting & Draft Management) of the Cloud9 x JetBrai
 ```bash
 npm install
 npm run dev     # http://localhost:5173
+npm run grid    # optional: build local GRID tendencies from the data clone
 npm test        # draft rules (Vitest)
 npm run e2e     # browser test (Playwright): game 1 by keyboard, then the Fearless locks in game 2
 npm run build   # static files in dist/
 ```
+
+For real tendencies, use Node 22.20 or newer and keep the official GRID data clone at
+`../stl-hackathon-2026-grid-starter`, or set `STL_DATA_DIR` to its location. Read the data clone's `AGENTS.md`,
+`README.md` and `LICENSE.md` before using it, and use the data only during the authorized hackathon period.
+`npm run grid` streams the feeds and writes only aggregates to the git-ignored `.grid/tendencies.json`;
+keep the clone and the generated file local. The Vite development server serves that file locally; without it the
+panel uses clearly labelled hand-made sample data. Production builds always use the sample and do not copy the
+public directory, including any aggregate left in `public/grid/` by an older version.
 
 ## Methodology
 
@@ -48,18 +59,37 @@ The rules live in `src/draft.ts` as pure functions with no UI, and `tests/draft.
 20 steps, locking across a full Bo5 (40 champions gone before game 5), that bans never lock, Fearless off, undo,
 skip, series end and plan conflicts.
 
-Opponent pick/ban tendencies by game number (the GRID data part of the category) plug into the same model: a
-series is a list of games with choices per draft step, which is the shape GRID series data maps onto.
+Tendencies count observed picks and bans separately by team and game number, using complete records for each sample.
+A series with at least two complete consecutive games is classified as Fearless when its recorded picks have no
+champion repeated across either team's games. The shift compares team picks in games 1-2 and 3-5, and the first ban
+rotation is the first six ban steps across both teams. The view reports game samples, not win rates or predictions.
 
 ## JetBrains tools
 
-To be filled in from the actual Junie sessions, with their logs in `docs/junie/`.
+- **Junie (JetBrains' AI coding agent), through Junie CLI:** built the opponent tendencies view: the GRID importer
+  (`scripts/grid-tendencies.ts`, Node's built-in zstd, no new dependency), the pure aggregation in
+  `src/tendencies.ts`, the panel, unit tests on hand-made fixtures and a browser test.
+- **Junie code review (`junie --review`):** reviewed that change and returned "Needs changes": a normal build
+  copied the local GRID aggregate into `dist/` (P1), missing picks or bans diluted the rates, a series with a
+  missing game could be classified as Fearless, and a repeated game was counted twice (P2). Junie then fixed all
+  of them, together with four issues the operator found by checking the panel with the real data.
+
+Each run's prompt and Junie's own unedited report are in [`docs/junie/`](docs/junie/). The Junie runs were
+started by an AI agent (Claude Code) on Emil's machine under his JetBrains account, as described there.
 
 ## How it was built (AI disclosure)
 
 Nearly all of the code here was written by AI coding agents. Version 1 (draft rules, UI, tests, 18-19 November
-2026) was written by Claude Code, Anthropic's coding agent. Features added later with Junie, JetBrains' coding
-agent, are listed above with their session logs. `AGENTS.md` holds the guidelines both agents follow.
+2026) was written by Claude Code, Anthropic's coding agent. The opponent tendencies view was added on 24 December
+2026 by Junie, JetBrains' coding agent, in Junie CLI runs that Claude Code started; see `docs/junie/`.
+`AGENTS.md` holds the guidelines both agents follow.
+
+## GRID data
+
+The tendencies view uses the official GRID League of Legends data provided for this hackathon (LCK, LEC, LTA
+North/South and LCS, 2025-2026), under its hackathon licence. The data stays in its own local clone; neither the
+data nor the aggregates generated from it are in this repository or in its builds. The public demo and the
+screenshots in `e2e/shots/` show the labelled sample instead.
 
 ## Credits
 

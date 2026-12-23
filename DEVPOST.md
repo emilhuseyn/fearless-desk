@@ -1,7 +1,7 @@
 # Devpost submission draft: Fearless Desk
 
 Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026. Lines marked
-**[PENDING]** are filled in after the Junie feature work and the video. Nothing here is submitted yet.
+**[PENDING]** wait for Emil: the public repo, the video and his own review. Nothing here is submitted yet.
 
 ## Form fields
 
@@ -13,7 +13,7 @@ Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" H
 - **Working demo:** https://emilhuseyn.github.io/fearless-desk/ **[PENDING: GitHub Pages after the repo is public]**
 - **Demo video (YouTube, public, under 3 minutes):** **[PENDING]**
 - **Bonus prize link (Best AI-Powered Workflow Story):** https://github.com/emilhuseyn/fearless-desk/blob/main/AI_SHOWCASE.md **[PENDING]**
-- **Built with:** typescript, vite, vitest, playwright, junie, jetbrains-air, webstorm **[keep only the JetBrains tools actually used]**
+- **Built with:** typescript, vite, vitest, playwright, junie, grid
 
 ## About the project
 
@@ -43,7 +43,11 @@ and the analyst who prepares the pool plan before game 1.
   were lost.
 - **Series plan**: put comfort picks on games (G1, G2, ...). The plan flags a champion planned twice, or planned
   after it was already played.
-- **[PENDING: Opponent tendencies]**: the feature added with Junie (see below). One short paragraph once it works.
+- **Opponent tendencies** (built by Junie): pick a team and see what it picks and bans, overall and by game
+  number, which bans it spends in the first rotation, and which picks move between games 1-2 and games 3-5 of its
+  Fearless series. Every line shows the count and the sample, for example "7/12 games". It reads the official
+  GRID data from a local clone. The public demo shows a clearly labelled sample instead, because the data licence
+  does not allow redistributing the data.
 - Autosave in the browser, JSON export and import to share a prep file with the staff, and a print view.
 
 ### Methodology write-up
@@ -54,11 +58,19 @@ The desk is built around three questions a coach asks before and during a Fearle
 2. What have we already lost from our pool, per role? (pool health)
 3. If we spend this champion now, which later game pays for it? (the series plan and its conflict checks)
 
-**[PENDING, if the GRID feature is built:]** A fourth question comes from the category brief: what does this
-opponent repeat, and how does its draft shift in games 3 to 5 of a Fearless series? The tendencies view answers it
-from the official GRID League of Legends data for this hackathon (LCK, LEC, LTA and LCS, 2025-2026), with the
-sample size next to every number. The data stays in its own local clone and is never committed, as its licence
-requires.
+A fourth question comes from the category brief: what does this opponent repeat, and how does its draft shift
+in games 3 to 5 of a Fearless series? The tendencies view answers it from the official GRID League of Legends data
+for this hackathon (LCK, LEC, LTA North/South and LCS, 2025-2026): 44 teams, 728 series and 1,697 games.
+
+- Picks and bans are counted per team and per game number, and each line uses only games whose record of that
+  action is complete, so a missing pick is never counted as "not picked".
+- The first ban rotation is the first six ban steps.
+- A series counts as Fearless only if it has at least two complete consecutive games and no champion is picked
+  twice by either team across them. Series with a missing or repeated game are left out.
+- The early-to-late list compares pick rates in games 1-2 with games 3-5 and is ordered by the size of the change.
+- It reports samples, not predictions or win rates. The data stays in its own local clone and is never committed,
+  as its licence requires; the importer writes only aggregates to a git-ignored folder that only the development
+  server reads.
 
 The draft rules live in `src/draft.ts` as pure functions with no UI. `tests/draft.test.ts` checks the 20-step
 order, locking across a full Bo5 (40 champions gone before game 5), that bans never lock, Fearless off, undo,
@@ -67,15 +79,19 @@ locks in game 2 in a real browser.
 
 ### JetBrains tools: what each one did
 
-**[PENDING: write only what actually happened.]** Template:
-
-- **Junie (JetBrains' AI coding agent), [Junie CLI / in JetBrains Air in WebStorm]:** implemented the
-  [Opponent tendencies] feature from the prompt in `docs/junie/`: [what it built, which tests it added]. Its plan
-  and session log are in `docs/junie/`.
-- **Junie code review (`junie --review`):** reviewed the feature diff; [what it found, what was changed].
-- **WebStorm:** [only if used: for example, running the Vitest and Playwright configurations and reviewing
-  Junie's diff].
-- The `.junie/` and `.idea/` folders are committed as evidence, as the rules suggest.
+- **Junie (JetBrains' AI coding agent), through Junie CLI:** built the whole opponent tendencies view from the
+  prompt in `docs/junie/`: the GRID importer (streams the zstd feeds with Node's built-in decompressor, no new
+  dependency), the pure aggregation module, the panel, unit tests on hand-made fixtures and a browser test.
+- **Junie code review (`junie --review`):** reviewed that change and returned "Needs changes". Its most important
+  finding (P1) was that a normal build copied the local GRID aggregate into `dist/`, so publishing a build could
+  have redistributed licensed data. It also found that missing picks or bans diluted the rates, that a series
+  with a missing game could be classified as Fearless, and that a repeated game was counted twice (P2).
+- **Junie fix run:** fixed every review finding plus four issues the operator found by checking the panel with
+  the real data (best-of-one series counted as Fearless, raw timestamps, an unordered early-to-late list, en
+  dashes in the text).
+- Three Junie runs, about 57 minutes of agent time and USD 2.11 of JetBrains AI credit. Afterwards 21 unit tests,
+  3 browser tests, the production build and the GRID import pass. Prompts, Junie's own reports and session IDs
+  are in `docs/junie/`.
 
 ### How it was built, and by whom (AI disclosure)
 
@@ -83,12 +99,15 @@ Nearly all of the code in this repository was written by AI coding agents, not t
 
 - **Version 1** (draft rules, UI, tests, 18-19 November 2026) was written by Claude Code, Anthropic's AI coding
   agent, from a brief written for this category.
-- **[PENDING] The [Opponent tendencies] feature** was implemented by Junie, JetBrains' AI coding agent, on
-  [date]. [State who started each Junie run: Emil in the IDE, or an AI agent running Junie CLI on Emil's
-  machine under his JetBrains account.]
-- **Emil Huseynov** [PENDING: list only what he did, for example: chose to enter, set the scope, reviewed and
-  tested the feature, recorded the demo video].
-- The demo video uses [Emil's own voice / on-screen captions], no AI-generated voice.
+- **The opponent tendencies view** (24 December 2026) was written by Junie, JetBrains' AI coding agent, then
+  reviewed by Junie's code review agent and fixed by Junie. The three Junie CLI runs were started by Claude Code,
+  acting as Emil's operator, on Emil's machine under his JetBrains account; Emil did not type the Junie prompts.
+  Claude Code wrote the prompts, checked Junie's changes against the real data, re-ran the tests and committed
+  them. It changed one line by hand: the desk browser test serves the sample so screenshots never show GRID data.
+- **Emil Huseynov** chose to enter and decided who runs Junie and which data to use. On his instruction the
+  operator set up his JetBrains account, licences and Junie login. [PENDING: what Emil reviewed himself: the
+  feature, the video.]
+- The demo video uses [PENDING: Emil's own voice / on-screen captions], no AI-generated voice.
 
 ### Challenges
 

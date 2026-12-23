@@ -65,10 +65,33 @@ td, th { padding: 3px 4px; text-align: left; vertical-align: top; }
 .plan em { font-size: 12px; }
 .plan .x { padding: 0 6px; margin-left: 6px; }
 .plan .empty { color: var(--muted); }
+.tendencies { margin: 0 16px 24px; }
+.tendencies h2 { margin: 0 0 6px; font-size: 16px; }
+.tendencies-source { margin: 0 0 10px; color: var(--warn); }
+.tendencies-source code { color: var(--ink); }
+.tendencies-heading { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 20px; margin-bottom: 12px; }
+.tendencies-select { display: grid; gap: 4px; min-width: 200px; max-width: 100%; }
+.tendencies-select label { color: var(--muted); }
+.tendencies-select select { width: 100%; }
+.tendencies-select select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tendencies .tendencies-team-name { margin: 0; font-size: 14px; }
+.tendencies-note { margin: 0; color: var(--muted); }
+.tendencies-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tendencies-group { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
+.tendencies-group h3 { margin: 0 0 6px; }
+.tendencies-group ul { margin: 0; padding-left: 18px; }
+.tendencies-group li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.tendencies-group .empty { color: var(--muted); }
 @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .desk { grid-template-columns: 1fr; } .side ol { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 800px) { .tendencies-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .tendencies-groups { grid-template-columns: 1fr; } }
 @media print {
   body { background: #fff; color: #000; }
   header .tools, .tabs, .controls, .filters, .grid, .flash, #planform { display: none; }
   .card, .slot, button { background: #fff; border-color: #999; color: #000; }
   main, .desk { grid-template-columns: 1fr 1fr 1fr; }
+  .tendencies-select { display: none; }
+  .tendencies-source, .tendencies-source code, .tendencies-note, .tendencies-group .empty { color: #000; }
+  .tendencies-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tendencies-group { border-color: #999; break-inside: avoid; }
 }

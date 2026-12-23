@@ -13,6 +13,8 @@ const G1 = ["Azir", "Rell", "Nautilus", "Kalista", "Yone", "Corki", // bans
 test("draft by keyboard, then Fearless locks in game 2", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
+  // Committed screenshots must never show licensed GRID aggregates: serve the labelled sample instead.
+  await page.route("**/grid/tendencies.json", (route) => route.fulfill({ status: 404 }));
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();

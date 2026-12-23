@@ -5,10 +5,12 @@ import {
   DRAFT_ORDER, addGame, canChoose, choose, fearlessLocks, newSeries, nextStepIndex, planConflicts, poolHealth, seriesWinner,
   setWinner, skipBan, undo, unavailable, wins, type PlanEntry, type Series,
 } from "./draft";
+import { SAMPLE_TENDENCIES, buildInsights, isTendenciesData, type TendenciesData, type TeamTendencies } from "./tendencies";
 
 interface Champ { id: string; name: string; tags: string[] }
 const CHAMPS: Champ[] = (data as { champions: Champ[] }).champions;
 const BY_ID = new Map(CHAMPS.map((c) => [c.id, c]));
+const CHAMPION_NAMES = Object.fromEntries(CHAMPS.map((c) => [c.id, c.name]));
 const CLASSES = ["All", "Fighter", "Tank", "Mage", "Assassin", "Marksman", "Support"];
 const ROLES = ["Top", "Jungle", "Mid", "Bot", "Support"];
 const KEY = "fearless-desk.v1";
@@ -49,6 +51,63 @@ function save(): void {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
 const nameOf = (id: string | null) => (id ? BY_ID.get(id)?.name ?? id : "");
 const ours = () => st.series.teams[0];
+
+let tendencies: TendenciesData | null = null;
+let tendenciesSource: "loading" | "grid" | "sample" = "loading";
+let tendenciesTeam = "";
+
+function renderTendencies(): void {
+  const panel = document.getElementById("tendencies-content");
+  if (!panel) return;
+  if (!tendencies) {
+    panel.innerHTML = '<p class="tendencies-note" role="status">Loading tendencies…</p>';
+    return;
+  }
+
+  const teams = tendencies.teams;
+  const team: TeamTendencies | undefined = teams.find((item) => item.id === tendenciesTeam) ??
+    teams.find((item) => item.name.toLowerCase() === "cloud9 kia") ?? teams[0];
+  tendenciesTeam = team?.id ?? "";
+  const source = tendenciesSource === "sample"
+    ? import.meta.env.DEV
+      ? 'Sample data, not GRID. Run <code>npm run grid</code> to generate GRID data, then reload.'
+      : 'Sample data, not GRID. GRID data is available only in the local development server.'
+    : 'GRID data';
+  const groups = team ? buildInsights(team, CHAMPION_NAMES) : null;
+  const group = (title: string, lines: string[], empty: string) => `<section class="tendencies-group"><h3>${title}</h3><ul>${lines.length ? lines.map((line) => `<li>${esc(line)}</li>`).join("") : `<li class="empty">${empty}</li>`}</ul></section>`;
+  const coverage = team ? `${team.seriesCount} series · ${team.gameCount} games · ${team.firstDate && team.lastDate ? `${esc(team.firstDate)} to ${esc(team.lastDate)}` : "Dates unavailable"}` : "";
+  panel.innerHTML = `
+    <p class="tendencies-source" role="status">${source}</p>
+    ${team && groups ? `
+      <div class="tendencies-heading">
+        <div class="tendencies-select"><label for="tendencies-team">Select a team</label>
+          <select id="tendencies-team">${teams.map((item) => `<option value="${esc(item.id)}" ${item.id === team.id ? "selected" : ""}>${esc(item.name)}</option>`).join("")}</select></div>
+        <div><h3 class="tendencies-team-name">${esc(team.name)}</h3><p class="tendencies-note">Coverage: ${coverage}</p></div>
+      </div>
+      <div class="tendencies-groups">
+        ${group("Top picks", groups.topPicks, "No pick tendencies available.")}
+        ${group("Top bans", groups.topBans, "No ban tendencies available.")}
+        ${group("First-rotation bans", groups.firstRotation, "No first-rotation ban tendencies available.")}
+        ${group("Early to late games", groups.shift, "Not enough data to describe a shift.")}
+      </div>
+      <p class="tendencies-note">Fearless series are inferred from complete recorded picks with no repeats across either team.</p>` : '<p class="tendencies-note">No teams available in this data.</p>'}`;
+}
+
+async function loadTendencies(): Promise<void> {
+  try {
+    if (!import.meta.env.DEV) throw new Error("GRID data is available only in development");
+    const response = await fetch(`${import.meta.env.BASE_URL}grid/tendencies.json`);
+    if (!response.ok) throw new Error("Tendencies data unavailable");
+    const result: unknown = await response.json();
+    if (!isTendenciesData(result)) throw new Error("Invalid tendencies data");
+    tendencies = result;
+    tendenciesSource = "grid";
+  } catch {
+    tendencies = SAMPLE_TENDENCIES;
+    tendenciesSource = "sample";
+  }
+  renderTendencies();
+}
 
 function set(next: Partial<State>): void {
   st = { ...st, ...next };
@@ -185,7 +244,12 @@ function render(): void {
       <input id="pchamp" list="champlist" placeholder="champion" aria-label="planned champion"><select id="pgame">${Array.from({ length: s.bestOf }, (_, i) => `<option value="${i + 1}">G${i + 1}</option>`).join("")}</select><button>Add</button></form>
       <datalist id="champlist">${CHAMPS.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist>
       <ul class="plan">${planRows || "<li class='empty'>Nothing planned.</li>"}</ul></div>
+  </section>
+  <section class="tendencies card" aria-labelledby="tendencies-title">
+    <h2 id="tendencies-title">Tendencies</h2>
+    <div id="tendencies-content"></div>
   </section>`;
+  renderTendencies();
   const qi = document.getElementById("q") as HTMLInputElement;
   if (!done) {
     qi.focus();
@@ -241,6 +305,12 @@ app.addEventListener("input", (e) => {
 
 app.addEventListener("change", (e) => {
   const t = e.target as HTMLInputElement;
+  if (t.id === "tendencies-team") {
+    tendenciesTeam = t.value;
+    renderTendencies();
+    document.getElementById("tendencies-team")?.focus();
+    return;
+  }
   if (t.id === "t0" || t.id === "t1") {
     const teams = [...st.series.teams] as [string, string];
     const old = teams[t.id === "t0" ? 0 : 1];
@@ -302,3 +372,4 @@ window.addEventListener("keydown", (e) => {
 if (import.meta.env.DEV) Object.assign(window, { __desk: { get state() { return st; }, pick: pickChampion } });
 
 render();
+void loadTendencies();
