@@ -53,9 +53,17 @@ series is a list of games with choices per draft step, which is the shape GRID s
 
 ## JetBrains tools
 
-To be filled in from the actual IDE sessions.
+To be filled in from the actual Junie sessions, with their logs in `docs/junie/`.
+
+## How it was built (AI disclosure)
+
+Nearly all of the code here was written by AI coding agents. Version 1 (draft rules, UI, tests, 18-19 November
+2026) was written by Claude Code, Anthropic's coding agent. Features added later with Junie, JetBrains' coding
+agent, are listed above with their session logs. `AGENTS.md` holds the guidelines both agents follow.
 
 ## Credits
 
-League of Legends and champion names are trademarks of Riot Games. Champion names and classes come from Riot's
-public Data Dragon (version 16.23.1). This tool is not endorsed by Riot Games or Cloud9. MIT licence.
+Fearless Desk isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone
+officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are
+trademarks or registered trademarks of Riot Games, Inc. Champion names and classes come from Riot's public Data
+Dragon (version 16.23.1). Not affiliated with or endorsed by Cloud9. MIT licence.
