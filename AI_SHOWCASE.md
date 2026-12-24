@@ -1,7 +1,7 @@
 # AI-powered workflow story: Fearless Desk
 
 > This write-up was drafted by Claude Code (Anthropic's AI coding agent) from the real session logs in
-> `docs/junie/`. Emil Huseynov read it before submission. [PENDING: Emil's read]
+> `docs/junie/`. Emil Huseynov read it and approved it on 24 December 2026, without edits of his own.
 
 ## The short version
 
