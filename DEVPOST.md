@@ -1,7 +1,7 @@
 # Devpost submission draft: Fearless Desk
 
 Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026. Lines marked
-**[PENDING]** wait for Emil: the public repo and the video. Nothing here is submitted yet.
+**[PENDING]** wait for Emil: the public repo and the YouTube upload. Nothing here is submitted yet.
 
 ## Form fields
 
@@ -109,7 +109,8 @@ Nearly all of the code in this repository was written by AI coding agents, not t
   them. It changed one line by hand: the desk browser test serves the sample so screenshots never show GRID data.
 - **Emil Huseynov** chose to enter and decided who runs Junie and which data to use. On his instruction the
   operator set up his JetBrains account, licences and Junie login. On 24 December 2026 he reviewed the
-  tendencies view running in the browser and approved it. [PENDING: the video.]
+  tendencies view running in the browser and approved it. He watched the demo video and
+  approved it the same day.
 - The demo video is a scripted screen recording of the running app (Playwright) with on-screen captions written
   by Claude Code. No AI-generated voice. [PENDING: Emil may add his own voice.]
 
