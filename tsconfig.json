@@ -9,7 +9,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
-    "types": ["vitest/globals"], "resolveJsonModule": true
+    "types": ["vitest/globals", "node"], "resolveJsonModule": true
   },
   "include": ["src", "tests"]
 }

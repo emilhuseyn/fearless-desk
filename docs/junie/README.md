@@ -75,3 +75,8 @@ Before the repository went public the operator made one more change by hand: the
 renamed from "Cloud9 Kia" and "Sample Rivals" to "Sample Blue" and "Sample Red", so made-up numbers never appear
 under a real team's name, and the two browser tests and the screenshots were updated to match. With the local
 GRID file, the development server still shows the real team names.
+
+The first build from a clean checkout on GitHub Actions then failed: the Junie-written GRID tests and the Vite
+plugin use Node's types, which the project never declared (on Emil's machine they were picked up from a
+`node_modules` folder outside the repository). The operator added `@types/node` as a development dependency and
+`node` to the TypeScript types; a clean clone outside that folder now builds and passes the unit tests.
