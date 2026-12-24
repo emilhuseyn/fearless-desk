@@ -100,10 +100,10 @@ test("preserves other controls on undo and refocuses search without scrolling", 
 
   const team = page.locator("#tendencies-team");
   await team.focus();
-  await team.selectOption("sample-rivals");
+  await team.selectOption("sample-red");
   await page.keyboard.press("Control+z");
   await expect(team).toBeFocused();
-  await expect(team).toHaveValue("sample-rivals");
+  await expect(team).toHaveValue("sample-red");
 
   const planChampion = page.locator("#pchamp");
   await planChampion.fill("Ahri");

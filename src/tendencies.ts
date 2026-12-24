@@ -268,16 +268,16 @@ const sampleTeam = (id: string, name: string, picks: string[], bans: string[]): 
 export const SAMPLE_TENDENCIES = aggregateTendencies([{
   id: "sample", date: "2026-01-01", complete: true, games: [
     { id: "sample-1", number: 1, teams: [
-      sampleTeam("sample-c9", "Cloud9 Kia", ["Aatrox", "Ahri", "Ashe", "Azir", "Braum"], ["Caitlyn", "Corki", "Diana"]),
-      sampleTeam("sample-rivals", "Sample Rivals", ["Draven", "Ekko", "Ezreal", "Fiora", "Garen"], ["Gragas", "Graves", "Gwen"]),
+      sampleTeam("sample-blue", "Sample Blue", ["Aatrox", "Ahri", "Ashe", "Azir", "Braum"], ["Caitlyn", "Corki", "Diana"]),
+      sampleTeam("sample-red", "Sample Red", ["Draven", "Ekko", "Ezreal", "Fiora", "Garen"], ["Gragas", "Graves", "Gwen"]),
     ] },
     { id: "sample-2", number: 2, teams: [
-      sampleTeam("sample-c9", "Cloud9 Kia", ["Hecarim", "Janna", "Jax", "Jhin", "Jinx"], ["Caitlyn", "Corki", "Diana"]),
-      sampleTeam("sample-rivals", "Sample Rivals", ["Karma", "Kennen", "Kaisa", "Khazix", "Kindred"], ["Gragas", "Graves", "Gwen"]),
+      sampleTeam("sample-blue", "Sample Blue", ["Hecarim", "Janna", "Jax", "Jhin", "Jinx"], ["Caitlyn", "Corki", "Diana"]),
+      sampleTeam("sample-red", "Sample Red", ["Karma", "Kennen", "Kaisa", "Khazix", "Kindred"], ["Gragas", "Graves", "Gwen"]),
     ] },
     { id: "sample-3", number: 3, teams: [
-      sampleTeam("sample-c9", "Cloud9 Kia", ["Leona", "Lissandra", "Lucian", "Lulu", "Lux"], ["Caitlyn", "Corki", "Diana"]),
-      sampleTeam("sample-rivals", "Sample Rivals", ["Maokai", "MissFortune", "Nami", "Nautilus", "Orianna"], ["Gragas", "Graves", "Gwen"]),
+      sampleTeam("sample-blue", "Sample Blue", ["Leona", "Lissandra", "Lucian", "Lulu", "Lux"], ["Caitlyn", "Corki", "Diana"]),
+      sampleTeam("sample-red", "Sample Red", ["Maokai", "MissFortune", "Nami", "Nautilus", "Orianna"], ["Gragas", "Graves", "Gwen"]),
     ] },
   ],
 }]);

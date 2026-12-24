@@ -70,3 +70,8 @@ sample in place of the local GRID file, so the committed screenshots in `e2e/sho
    operator restored it.
 
 After run 04: 21 unit tests, 7 browser tests and the production build pass.
+
+Before the repository went public the operator made one more change by hand: the hand-made sample teams were
+renamed from "Cloud9 Kia" and "Sample Rivals" to "Sample Blue" and "Sample Red", so made-up numbers never appear
+under a real team's name, and the two browser tests and the screenshots were updated to match. With the local
+GRID file, the development server still shows the real team names.

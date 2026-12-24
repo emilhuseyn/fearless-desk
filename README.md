@@ -6,6 +6,10 @@ where each comfort pick will be spent.
 
 Entry for Category 2 (Macro Scouting & Draft Management) of the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026.
 
+- **Live demo:** https://emilhuseyn.github.io/fearless-desk/ (the tendencies panel shows labelled sample data there,
+  not GRID data)
+- **Demo video (2:06):** https://youtu.be/JZzVufmtYbM
+
 ![Game 2 with Fearless locks](e2e/shots/game2-fearless.png)
 
 ## What it does
