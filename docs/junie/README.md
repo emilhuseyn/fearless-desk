@@ -1,7 +1,8 @@
 # Junie sessions
 
 Junie is JetBrains' AI coding agent. These are the Junie runs that built and reviewed the opponent tendencies
-view. Each run has the exact prompt (`*.prompt.md`) and Junie's own final report, unedited (`*.result.md`).
+view, and fixed a focus bug found while recording the demo. Each run has the exact prompt (`*.prompt.md`) and
+Junie's own final report, unedited (`*.result.md`).
 
 ## How Junie was run
 
@@ -31,6 +32,7 @@ committed here: the reports below contain only counts of what was processed.
 | 01 | Build the tendencies view and the GRID importer | `session-261224-013453-13cw` | 01:34-02:08 | gpt-6.1-terra, gpt-6-luna | 1.02 |
 | 02 | Code review of 01 (`--review`) | `session-261224-020921-187h` | 02:09-02:16 | gpt-6.1-terra, gpt-6-luna, gpt-5.4-nano | 0.38 |
 | 03 | Fix the review findings and four found by the operator | `session-261224-021640-1xew` | 02:16-02:32 | gpt-6.1-terra, gpt-6-luna | 0.70 |
+| 04 | Fix the page jumping to the top when editing below the fold | `session-261224-040805-1tpm` | 04:08-04:18 | gpt-6.1-terra, gpt-6-luna | 0.37 |
 
 ## What happened
 
@@ -58,3 +60,13 @@ committed here: the reports below contain only counts of what was processed.
 After run 03 the operator re-ran everything: 21 unit tests, 3 browser tests, the production build (no GRID file in
 `dist/`) and the GRID import all pass. The operator made one change by hand: the desk browser test now serves the
 sample in place of the local GRID file, so the committed screenshots in `e2e/shots/` never show GRID data.
+
+4. **Focus fix.** While scripting the demo video the operator found a bug from version 1: every change re-rendered
+   the desk and moved focus to the search box, so editing pool health or the series plan below the fold scrolled
+   the page back to the top. Junie kept keyboard drafting (the search box still gets focus after a pick, skip or
+   undo) but now focuses without scrolling and leaves other controls focused, and added four browser tests. Junie
+   also rewrote the tendencies browser test that loads a valid aggregate and rejects a malformed one into a
+   sample-only test, reading the prompt too literally; that test only ever served the hand-made sample, so the
+   operator restored it.
+
+After run 04: 21 unit tests, 7 browser tests and the production build pass.

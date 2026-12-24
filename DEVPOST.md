@@ -1,7 +1,7 @@
 # Devpost submission draft: Fearless Desk
 
 Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026. Lines marked
-**[PENDING]** wait for Emil: the public repo, the video and his own review. Nothing here is submitted yet.
+**[PENDING]** wait for Emil: the public repo and the video. Nothing here is submitted yet.
 
 ## Form fields
 
@@ -89,8 +89,11 @@ locks in game 2 in a real browser.
 - **Junie fix run:** fixed every review finding plus four issues the operator found by checking the panel with
   the real data (best-of-one series counted as Fearless, raw timestamps, an unordered early-to-late list, en
   dashes in the text).
-- Three Junie runs, about 57 minutes of agent time and USD 2.11 of JetBrains AI credit. Afterwards 21 unit tests,
-  3 browser tests, the production build and the GRID import pass. Prompts, Junie's own reports and session IDs
+- **Junie focus fix:** while scripting the demo video, the operator found that every change moved focus to the
+  search box and scrolled the page back to the top, so editing pool health or the series plan was awkward. Junie
+  kept keyboard drafting, stopped the scroll jump and added four browser tests for it.
+- Four Junie runs, about 67 minutes of agent time and USD 2.48 of JetBrains AI credit. Afterwards 21 unit tests,
+  7 browser tests, the production build and the GRID import pass. Prompts, Junie's own reports and session IDs
   are in `docs/junie/`.
 
 ### How it was built, and by whom (AI disclosure)
@@ -100,14 +103,15 @@ Nearly all of the code in this repository was written by AI coding agents, not t
 - **Version 1** (draft rules, UI, tests, 18-19 November 2026) was written by Claude Code, Anthropic's AI coding
   agent, from a brief written for this category.
 - **The opponent tendencies view** (24 December 2026) was written by Junie, JetBrains' AI coding agent, then
-  reviewed by Junie's code review agent and fixed by Junie. The three Junie CLI runs were started by Claude Code,
+  reviewed by Junie's code review agent and fixed by Junie. The four Junie CLI runs were started by Claude Code,
   acting as Emil's operator, on Emil's machine under his JetBrains account; Emil did not type the Junie prompts.
   Claude Code wrote the prompts, checked Junie's changes against the real data, re-ran the tests and committed
   them. It changed one line by hand: the desk browser test serves the sample so screenshots never show GRID data.
 - **Emil Huseynov** chose to enter and decided who runs Junie and which data to use. On his instruction the
-  operator set up his JetBrains account, licences and Junie login. [PENDING: what Emil reviewed himself: the
-  feature, the video.]
-- The demo video uses [PENDING: Emil's own voice / on-screen captions], no AI-generated voice.
+  operator set up his JetBrains account, licences and Junie login. On 24 December 2026 he reviewed the
+  tendencies view running in the browser and approved it. [PENDING: the video.]
+- The demo video is a scripted screen recording of the running app (Playwright) with on-screen captions written
+  by Claude Code. No AI-generated voice. [PENDING: Emil may add his own voice.]
 
 ### Challenges
 

@@ -55,6 +55,8 @@ const ours = () => st.series.teams[0];
 let tendencies: TendenciesData | null = null;
 let tendenciesSource: "loading" | "grid" | "sample" = "loading";
 let tendenciesTeam = "";
+let pointerDown = false;
+let renderPending = false;
 
 function renderTendencies(): void {
   const panel = document.getElementById("tendencies-content");
@@ -109,16 +111,18 @@ async function loadTendencies(): Promise<void> {
   renderTendencies();
 }
 
-function set(next: Partial<State>): void {
+function set(next: Partial<State>, focusSearch = false, changed?: HTMLElement): void {
   st = { ...st, ...next };
   save();
-  render();
+  // A blur change can fire during pointerdown; keep the clicked control alive through click.
+  if (pointerDown && (changed || renderPending)) renderPending = true;
+  else render(focusSearch, changed);
 }
 
 function pickChampion(id: string): void {
   const check = canChoose(st.series, st.game, id);
   if (!check.ok) return flash(check.why);
-  set({ series: choose(st.series, st.game, id), query: "" });
+  set({ series: choose(st.series, st.game, id), query: "" }, true);
 }
 
 let flashMsg = "";
@@ -134,7 +138,15 @@ function flash(msg: string): void {
 }
 
 // ---------------- rendering ----------------
-function render(): void {
+function render(focusSearch = false, changed?: HTMLElement): void {
+  const active = document.activeElement as HTMLElement | null;
+  const control = active && app.contains(active) && active.matches("input, select, button, textarea") ? active : null;
+  const key = control && ["id", "data-role", "data-champ", "data-filter", "data-game", "data-win", "data-unplan"].find((attr) => control.hasAttribute(attr));
+  const selector = key ? `[${key}="${CSS.escape(control!.getAttribute(key) as string)}"]` : control?.matches("#planform button") ? "#planform button" : null;
+  const input = control instanceof HTMLInputElement ? control : null;
+  const value = input && input !== changed && input.id !== "q" ? input.value : null;
+  const start = input?.selectionStart;
+  const end = input?.selectionEnd;
   const s = st.series;
   const g = s.games[st.game];
   const k = nextStepIndex(g);
@@ -250,16 +262,44 @@ function render(): void {
     <div id="tendencies-content"></div>
   </section>`;
   renderTendencies();
-  const qi = document.getElementById("q") as HTMLInputElement;
-  if (!done) {
-    qi.focus();
-    qi.setSelectionRange(qi.value.length, qi.value.length);
+  const target = selector ? app.querySelector<HTMLElement>(selector) : null;
+  if (target) {
+    if (target instanceof HTMLInputElement) {
+      if (value !== null) target.value = value;
+      if (start != null && end != null) target.setSelectionRange(start, end);
+    }
+    target.focus({ preventScroll: true });
+  } else if (focusSearch && !done && (!active || active === document.body)) {
+    document.getElementById("q")?.focus({ preventScroll: true });
   }
 }
 
 const idByName = (name: string) => CHAMPS.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())?.id ?? null;
 
 // ---------------- events (delegated) ----------------
+app.addEventListener("pointerdown", (e) => {
+  pointerDown = true;
+  if ((e.target as HTMLElement).closest("[data-champ], #skip, #undo")) e.preventDefault();
+});
+
+window.addEventListener("pointerup", () => {
+  window.setTimeout(() => {
+    pointerDown = false;
+    if (renderPending) {
+      renderPending = false;
+      render();
+    }
+  }, 0);
+});
+
+window.addEventListener("pointercancel", () => {
+  pointerDown = false;
+  if (renderPending) {
+    renderPending = false;
+    render();
+  }
+});
+
 app.addEventListener("click", (e) => {
   const t = e.target as HTMLElement;
   const champ = t.closest<HTMLElement>("[data-champ]");
@@ -274,9 +314,9 @@ app.addEventListener("click", (e) => {
   if (un) return set({ plan: st.plan.filter((_, i) => i !== Number(un.dataset.unplan)) });
   switch (t.id) {
     case "skip":
-      return set({ series: skipBan(st.series, st.game) });
+      return set({ series: skipBan(st.series, st.game) }, true);
     case "undo":
-      return set({ series: undo(st.series, st.game) });
+      return set({ series: undo(st.series, st.game) }, true);
     case "next": {
       const loser = st.series.teams.find((x) => x !== st.series.games[st.game].winner) as string;
       const blue = window.confirm(`Game ${st.series.games.length + 1}: does ${loser} (lost the last game) take blue side?\nOK = blue, Cancel = red`) ? loser : (st.series.teams.find((x) => x !== loser) as string);
@@ -308,7 +348,7 @@ app.addEventListener("change", (e) => {
   if (t.id === "tendencies-team") {
     tendenciesTeam = t.value;
     renderTendencies();
-    document.getElementById("tendencies-team")?.focus();
+    document.getElementById("tendencies-team")?.focus({ preventScroll: true });
     return;
   }
   if (t.id === "t0" || t.id === "t1") {
@@ -318,13 +358,13 @@ app.addEventListener("change", (e) => {
     teams[t.id === "t0" ? 0 : 1] = name;
     const rn = (x: string | null) => (x === old ? name : x);
     const series = { ...st.series, teams, games: st.series.games.map((g) => ({ ...g, blue: rn(g.blue) as string, red: rn(g.red) as string, winner: rn(g.winner) })) };
-    return set({ series, plan: st.plan.map((p) => ({ ...p, team: rn(p.team) as string })) });
+    return set({ series, plan: st.plan.map((p) => ({ ...p, team: rn(p.team) as string })) }, false, t);
   }
-  if (t.id === "bo") return set({ series: { ...st.series, bestOf: Number(t.value) as 1 | 3 | 5 } });
-  if (t.id === "fearless") return set({ series: { ...st.series, fearless: t.checked ? "hard" : "off" } });
+  if (t.id === "bo") return set({ series: { ...st.series, bestOf: Number(t.value) as 1 | 3 | 5 } }, false, t);
+  if (t.id === "fearless") return set({ series: { ...st.series, fearless: t.checked ? "hard" : "off" } }, false, t);
   if (t.classList.contains("prio")) {
     const ids = t.value.split(",").map(idByName).filter((x): x is string => !!x);
-    return set({ priorities: { ...st.priorities, [t.dataset.role as string]: ids } });
+    return set({ priorities: { ...st.priorities, [t.dataset.role as string]: ids } }, false, t);
   }
   if (t.id === "import" && t.files?.[0]) {
     t.files[0].text().then((txt) => {
@@ -349,6 +389,10 @@ app.addEventListener("submit", (e) => {
 
 app.addEventListener("keydown", (e) => {
   const t = e.target as HTMLInputElement;
+  // Commit before native Tab navigation so the next control survives the rerender.
+  if (e.key === "Tab" && t.matches("input.prio, #t0, #t1") && t.value !== t.defaultValue) {
+    t.dispatchEvent(new Event("change", { bubbles: true }));
+  }
   if (t.id === "q" && e.key === "Enter") {
     e.preventDefault();
     const q = st.query.trim().toLowerCase();
@@ -365,11 +409,11 @@ app.addEventListener("keydown", (e) => {
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
     e.preventDefault();
-    set({ series: undo(st.series, st.game) });
+    set({ series: undo(st.series, st.game) }, true);
   }
 });
 
 if (import.meta.env.DEV) Object.assign(window, { __desk: { get state() { return st; }, pick: pickChampion } });
 
-render();
+render(true);
 void loadTendencies();

@@ -73,6 +73,8 @@ rotation is the first six ban steps across both teams. The view reports game sam
   copied the local GRID aggregate into `dist/` (P1), missing picks or bans diluted the rates, a series with a
   missing game could be classified as Fearless, and a repeated game was counted twice (P2). Junie then fixed all
   of them, together with four issues the operator found by checking the panel with the real data.
+- **Junie focus fix:** a bug from version 1 scrolled the page back to the top after every change below the fold.
+  Junie fixed it while keeping keyboard drafting, and added browser tests.
 
 Each run's prompt and Junie's own unedited report are in [`docs/junie/`](docs/junie/). The Junie runs were
 started by an AI agent (Claude Code) on Emil's machine under his JetBrains account, as described there.

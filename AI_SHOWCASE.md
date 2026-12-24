@@ -25,7 +25,7 @@ had to pass `npm test`, `npm run e2e` and `npm run build` before it counted as d
 
 ## The Junie runs
 
-All three runs used Junie CLI 26.12.2 in non-interactive mode, under Emil's JetBrains account (JetBrains AI
+All four runs used Junie CLI 26.12.2 in non-interactive mode, under Emil's JetBrains account (JetBrains AI
 Ultimate), with anonymous statistics off. Claude Code started them, acting as Emil's operator; Emil did not type
 the prompts.
 
@@ -34,6 +34,7 @@ the prompts.
 | 01 Build | Wrote the GRID importer (Node's built-in zstd, no new dependency), a pure aggregation module, the Tendencies panel, unit tests on hand-made fixtures and a browser test. Processed 44 teams, 728 series and 1,697 games | 34 min | USD 1.02 |
 | 02 Review (`junie --review`) | Returned "Needs changes" with one P1 and several P2 findings, each reproduced with throwaway tests on synthetic data that it then deleted | 7 min | USD 0.38 |
 | 03 Fix | Fixed every finding, plus four issues the operator found in the panel, and added tests | 16 min | USD 0.70 |
+| 04 Focus fix | Fixed a version 1 bug found while scripting the demo video: every change scrolled the page back to the top. Added four browser tests | 10 min | USD 0.37 |
 
 ## What the review caught
 
@@ -64,9 +65,12 @@ went into the same Junie fix run.
 - After the fix, the desk browser test still took full-page screenshots in development, where the real GRID file
   is served. The operator changed that one test by hand so committed screenshots show only the sample.
 - The GRID import takes about 4 minutes, because it streams every event in every feed.
+- In run 04 Junie read "every browser test must serve the sample" too literally and turned the test that loads a
+  valid aggregate and rejects a malformed one into a sample-only test. That test never used GRID data, so the
+  operator restored it.
 
 ## Numbers
 
-- 3 Junie runs, about 57 minutes of agent time, about USD 2.11 of JetBrains AI credit.
-- 21 unit tests and 3 browser tests pass after the change; the production build contains no GRID file.
+- 4 Junie runs, about 67 minutes of agent time, about USD 2.48 of JetBrains AI credit.
+- 21 unit tests and 7 browser tests pass after the changes; the production build contains no GRID file.
 - Prompts, Junie's own unedited reports, session IDs and models: [`docs/junie/`](docs/junie/).
