@@ -1,7 +1,7 @@
 # Devpost submission draft: Fearless Desk
 
 Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026. Lines marked
-**[PENDING]** wait for Emil: the public repo and the YouTube upload. Nothing here is submitted yet.
+**[PENDING]** wait for Emil: the public repo and switching the video to Public. Nothing here is submitted yet.
 
 ## Form fields
 
@@ -11,7 +11,7 @@ Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" H
 - **Category:** Category 2 (LoL): Macro Scouting & Draft Management System
 - **Code repository:** https://github.com/emilhuseyn/fearless-desk (public, MIT licence) **[PENDING: made public]**
 - **Working demo:** https://emilhuseyn.github.io/fearless-desk/ **[PENDING: GitHub Pages after the repo is public]**
-- **Demo video (YouTube, public, under 3 minutes):** **[PENDING]**
+- **Demo video (YouTube, public, under 3 minutes):** https://youtu.be/JZzVufmtYbM (2:06) **[PENDING: Unlisted now, switched to Public at "public et"]**
 - **Bonus prize link (Best AI-Powered Workflow Story):** https://github.com/emilhuseyn/fearless-desk/blob/main/AI_SHOWCASE.md **[PENDING]**
 - **Built with:** typescript, vite, vitest, playwright, junie, grid
 
