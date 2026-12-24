@@ -122,6 +122,9 @@ function set(next: Partial<State>, focusSearch = false, changed?: HTMLElement): 
 function pickChampion(id: string): void {
   const check = canChoose(st.series, st.game, id);
   if (!check.ok) return flash(check.why);
+  // A successful pick replaces any earlier error, so a stale message never sits under the next step.
+  flashMsg = "";
+  window.clearTimeout(flashTimer);
   set({ series: choose(st.series, st.game, id), query: "" }, true);
 }
 

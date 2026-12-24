@@ -51,6 +51,7 @@ test("draft by keyboard, then Fearless locks in game 2", async ({ page }) => {
   await page.locator("#q").fill("Azir");
   await page.locator("#q").press("Enter");
   await expect(page.locator(".slot.ban").first()).toContainText("Azir");
+  await expect(page.locator(".flash")).toHaveText("");
   await expect(page.locator(".ledger")).toContainText("Taliyah");
   await page.screenshot({ path: "e2e/shots/game2-fearless.png", fullPage: true });
   expect(errors).toEqual([]);
